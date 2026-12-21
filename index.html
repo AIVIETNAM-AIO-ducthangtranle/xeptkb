@@ -1,0 +1,47 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lịch học HUST</title><link rel="stylesheet" href="style.css">
+<header><div class="wrap bar"><strong class="brand"><svg viewBox="0 0 36 36" width="36"><rect width="36" height="36" rx="10" fill="#087969"/><path d="M9 11h18v16H9zM9 16h18M14 8v5m8-5v5m-8 8 3 3 5-5" stroke="white" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>Lịch học <span>HUST</span></strong><div class="actions"><button id="resetData" hidden>Dùng FRC 15/12</button><button id="upload">↑ &nbsp; Nhập Excel</button><input hidden type="file" id="file" accept=".xlsx"><button id="library">☆ Lịch đã lưu</button><button id="print">⤓ &nbsp; In / PDF</button></div></div></header>
+<main class="wrap"><div class="intro"><div><small id="term"></small><h1>Xếp thời khóa biểu</h1><div id="info"></div></div><button class="primary" id="auto">✧ &nbsp; Xếp tự động</button></div>
+<nav class="scheduleNav" aria-label="Các tab xếp lịch">
+<div id="scheduleTabs"></div>
+<button id="newSchedule">＋ Tab mới</button>
+<button id="renameSchedule">Đổi tên</button>
+<button id="deleteSchedule">Xóa tab</button>
+</nav>
+<dialog id="tabEditor"><form id="tabForm"><h2 id="tabHeading"></h2><label>Tên tab<input id="tabName" required maxlength="45" placeholder="Ví dụ, Kỹ thuật điện"></label><div id="copyOptions"><label>Sao chép lớp từ<select id="copySource"></select></label><div id="copyDetails" hidden><p id="copySummary"></p><label><input type="checkbox" id="copySettings"> Sao chép cả giờ nghỉ, giờ cần tránh và thứ tự ưu tiên</label></div></div><p id="tabMessage" role="status"></p><div class="actions"><button type="button" id="tabCancel">Hủy</button><button class="primary" id="tabSubmit">Tạo tab</button></div></form></dialog>
+<div id="tray" hidden></div><div class="layout"><aside class="panel"><div class="pad"><h2>Tra cứu học phần</h2><p>Đánh dấu các lớp bạn chấp nhận ở từng môn, rồi bấm <b>Xếp tự động</b>. Dùng Xếp tay để đưa ngay một lớp vào lịch.</p><details class="bulk"><summary>Thêm nhiều môn bằng mã</summary><textarea id="codes" placeholder="IT2022, MI1121, SSH1111" aria-label="Danh sách mã học phần"></textarea><button id="addCodes">Thêm vào danh sách</button><p id="codeStatus" role="status"></p></details><input id="search" type="search" placeholder="Tìm môn, lớp, phòng, giảng viên…" aria-label="Tìm học phần"><div class="filters"><select id="day" aria-label="Thứ"><option value="">Tất cả các thứ</option></select><select id="shift" aria-label="Buổi"><option value="">Cả ngày</option><option>Sáng</option><option>Chiều</option><option>Tối</option></select></div><div class="filters"><select id="cohort" aria-label="Khóa"><option value="">Mọi khóa</option></select><select id="program" aria-label="Chương trình"><option value="">Mọi chương trình</option></select></div><label style="display:block;margin-bottom:6px"><input type="checkbox" id="hideFirst"> Ẩn lớp năm nhất (<span id="firstYear"></span>)</label><label><input type="checkbox" id="free"> Chỉ hiện lớp không trùng lịch</label></div><div id="results"></div></aside>
+<section><div class="panel"><div class="pad toolbar"><div><h2>Lịch của tôi</h2><div id="stats"></div></div><select id="week" aria-label="Tuần học"></select></div><div id="myTools" hidden></div><div id="preview"></div><div class="scroll"><div id="grid"></div></div></div><div id="chosen" class="panel pad"></div></section></div>
+<footer>Lịch dự kiến dùng để lập kế hoạch. Kiểm tra điều kiện đăng ký, lịch thí nghiệm và tuần quân sự với trường. Dữ liệu được lưu trên trình duyệt này.</footer></main>
+<dialog id="planner"><form method="dialog"><button class="close" aria-label="Đóng">×</button></form><div id="setup"><h2>Xếp lịch tự động</h2><p>Môn có cả LT+BT và TN sẽ được xếp đúng một lớp mỗi loại. Lớp BT có mã LT kèm sẽ được ghép tự động. Các môn khác giữ nguyên.</p><div id="basket"></div><section class="availability"><div class="row"><h3>Buổi bắt buộc nghỉ</h3><button id="clearBusy" class="compact">Đặt lại</button></div><p>Chọn ô để giữ trống buổi đó mỗi tuần. Bấm vào thứ để nghỉ cả ngày.</p><div id="busy"></div>
+<fieldset class="avoid"><legend>Giờ bắt đầu không muốn học</legend>
+<p>Chọn một hoặc nhiều giờ. Khi xếp tự động, lớp có bất kỳ buổi nào bắt đầu đúng giờ đã chọn sẽ bị loại, áp dụng cho mọi thứ trong tuần.</p>
+<div id="startTimes"></div>
+<div class="tools"><button id="avoidFirst" class="compact">Tránh 06:45 và 12:30</button><button id="allowStarts" class="compact">Bỏ chọn giờ</button></div>
+<p id="startSummary" role="status"></p></fieldset><div class="limits"><label>Học từ <input type="time" id="earliest"></label><label>Kết thúc trước hoặc lúc <input type="time" id="latest"></label></div></section><fieldset class="priorities"><legend>Ưu tiên khi giữ tối đa 1.000.000 lịch</legend>
+<p>Web xét ưu tiên 1 trước. Khi bằng nhau, web lần lượt xét ưu tiên 2 và 3.</p>
+<label>Ưu tiên 1<select id="keep1"></select></label>
+<label>Ưu tiên 2<select id="keep2"></select></label>
+<label>Ưu tiên 3<select id="keep3"></select></label>
+<label>Tính theo<select id="keepScope"></select></label>
+<button class="compact" id="defaultPriorities">Khôi phục thứ tự mặc định</button></fieldset><button class="primary" id="solve">Tìm phương án</button><p id="status" role="status"></p></div>
+<div id="viewer" hidden>
+<div class="resultMain">
+<div class="resultTop"><button id="back">← Chọn lại lớp</button><span id="total"></span></div>
+<div class="resultTop"><h2 id="number"></h2><button id="showInfo" aria-expanded="false">ⓘ Thông tin các lớp</button></div>
+<div id="details" hidden></div><div id="summary"></div><div hidden id="alternating">Có buổi cùng giờ ở các tuần khác nhau. Chọn một tuần để xem đúng phòng và hình thức học.</div>
+<div class="scroll"><div id="board"></div></div>
+<nav id="pages" aria-label="Các phương án"><button id="first">Trang đầu</button><button id="prev">‹ Trước</button><label>Trang <input id="page" type="number" min="1" aria-label="Số trang"> / <b id="count"></b></label><button id="next">Sau ›</button><button id="last">Trang cuối</button></nav>
+</div>
+<aside class="settings"><h2>Tùy chọn</h2>
+<label>Sắp xếp kết quả<select id="pref"><option value="priority">Theo ưu tiên đã chọn</option><option value="days">Ít ngày đi học nhất</option><option value="sessions">Ít buổi học nhất</option><option value="compact">Các tiết liền nhau nhất</option><option value="late">Bắt đầu muộn nhất</option><option value="early">Kết thúc sớm nhất</option><option value="morning">Ít buổi sáng nhất</option><option value="afternoon">Ít buổi chiều nhất</option><option value="weekend">Ít ngày học cuối tuần nhất</option><option value="earlyDays">Ít ngày học trước 8 giờ</option><option value="random">Ngẫu nhiên</option></select></label>
+<p id="gapHint" hidden>Ưu tiên tổng thời gian chờ ít nhất trong ngày. Bỏ qua nghỉ trưa 11:45–12:30 và khoảng nghỉ tối đa 10 phút. Nếu bằng nhau, ưu tiên ít ngày rồi ít buổi học.</p><label>Tính theo<select id="scope"><option value="term">Cả học kỳ</option><option value="week">Lịch gộp theo thứ</option></select></label>
+<label>Xem tuần<select id="resultWeek"></select></label><label>Kích thước bảng <output id="zoomLabel">100%</output><input id="zoom" type="range" min="70" max="160" step="5" value="100"></label>
+<details><summary>Tùy chỉnh thông tin trên bảng</summary>
+<label><input type="checkbox" id="showName" checked> Tên môn</label>
+<label><input type="checkbox" id="showCode" checked> Mã học phần</label>
+<label><input type="checkbox" id="showRoom" checked> Phòng học</label>
+<label><input type="checkbox" id="showType" checked> Loại lớp</label>
+<label><input type="checkbox" id="showWeeks"> Tuần học</label>
+<label><input type="checkbox" id="trim"> Ẩn cuối tuần nếu trống</label><label><input type="checkbox" id="colors" checked> Màu riêng từng môn</label></details><button class="primary" id="apply">Áp dụng lịch này</button>
+<div class="tools"><button id="star">☆ Lưu lịch</button><button id="compareSaved">So sánh</button><button data-copy="result">Chép mã lớp</button><button data-image="result">Tải ảnh PNG</button></div><p>Kiểm tra chương trình và đối tượng đăng ký trong thông tin các lớp.</p></aside></div>
+</dialog>
+<dialog id="savedDialog"><form method="dialog"><button class="close" aria-label="Đóng">×</button></form><h2>Lịch đã lưu</h2><p>So sánh các lịch của kỳ này. Áp dụng sẽ thay lịch đang xem trên trang chính.</p><div id="savedList"></div></dialog><script src="data.js"></script><script src="import.js"></script><script src="app.js"></script><script src="extras.js"></script><script src="tabs.js"></script></html>
